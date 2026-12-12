@@ -1,0 +1,7 @@
+packages:
+  - apps/*
+  - examples/*
+onlyBuiltDependencies:
+  - esbuild
+  - workerd
+  - sharp

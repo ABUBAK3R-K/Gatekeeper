@@ -1,0 +1,11 @@
+{
+  "name": "@gatekeeper/demo-upstream",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "wrangler deploy --dry-run --outdir dist"
+  },
+  "dependencies": {
+    "hono": "4.13.13"
+  }
+}

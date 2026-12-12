@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.wrangler/
+.pnpm-store/
+.corepack/
+.env*
+!.env.example
+.dev.vars*
+wrangler.deploy.jsonc

@@ -1,0 +1,7 @@
+{
+  "name": "gatekeeper-demo-upstream",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-08-01",
+  "workers_dev": false,
+  "preview_urls": false
+}
