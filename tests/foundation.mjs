@@ -11,10 +11,12 @@ export function foundationTests(test) {
   function fixture() {
     const db = new DatabaseSync(':memory:')
     db.exec(migration)
+    db.exec(readFileSync(new URL('../migrations/0002_project_routing.sql', import.meta.url), 'utf8'))
     const calls = []
     const env = {
       DB: { prepare: sql => ({ bind: (...args) => ({
         first: async () => db.prepare(sql).get(...args),
+        all: async () => ({ results: db.prepare(sql).all(...args) }),
       }) }) },
       DEMO: { fetch: request => {
         calls.push(request)

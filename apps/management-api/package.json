@@ -1,0 +1,8 @@
+{
+  "name": "@gatekeeper/management-api",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "wrangler deploy --dry-run --outdir dist" },
+  "devDependencies": { "@gatekeeper/dashboard": "workspace:*" },
+  "dependencies": { "hono": "4.13.13", "zod": "3.22.3" }
+}

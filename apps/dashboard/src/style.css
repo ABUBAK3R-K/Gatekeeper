@@ -1,0 +1,31 @@
+:root{color-scheme:dark;font:16px/1.5 Inter,"Segoe UI",sans-serif;color:#f1f3f7;background:#101114}
+*{box-sizing:border-box}body{margin:0}a{color:#b6bcff}a:hover{text-decoration:underline}button,input,select{font:inherit}
+button,.primary{cursor:pointer;background:#333758;color:#f1f3f7;border:1px solid #656c9f;padding:.45rem .85rem;border-radius:6px}
+button:disabled{opacity:.55;cursor:default}.primary{display:inline-block;text-decoration:none}
+:focus-visible{outline:3px solid #a5b4fc;outline-offset:3px}
+.shell{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:100vh}
+aside{padding:22px 16px;border-right:1px solid #343741;background:#15161b}
+.brand{font-weight:750;color:#f1f3f7;letter-spacing:-.04em;font-size:1.35rem;text-decoration:none}
+nav{margin-top:36px;display:grid;gap:5px}nav a{border-radius:6px;padding:8px 12px;text-decoration:none;color:#c1c6d0}
+nav [aria-current]{background:#292c40;color:#ced2ff}header{height:56px;border-bottom:1px solid #343741;display:flex;align-items:center;justify-content:space-between;padding:0 4vw}
+main{max-width:1200px;margin:auto;padding:36px 4vw 60px}h1{font-size:clamp(1.8rem,4vw,2.4rem);letter-spacing:-.04em;margin:0 0 22px}
+h2{font-size:1rem;margin:0 0 16px}.crumb,p{color:#adb2bf}.crumb{margin:0 0 8px}
+section{background:#181a20;border:1px solid #343741;border-radius:8px;padding:20px;margin-bottom:16px;overflow:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.cards h2{color:#b9becc;font-weight:500}.cards strong{font-size:2rem}
+input,select{padding:8px 10px;color:inherit;background:#22252d;border:1px solid #596071;border-radius:5px}
+form,.toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:16px 0}label{display:grid;gap:5px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #343741}table{border-collapse:collapse;width:100%;font-size:.9rem}th{color:#b9becc}
+.config-form{display:block;max-width:42rem}
+.config-form>fieldset{display:grid;gap:16px;border:0;padding:0;min-width:0}
+.config-form fieldset fieldset{border:1px solid #343741;border-radius:6px;min-width:0}
+.config-form legend{color:#c1c6d0}
+.config-form .choice{display:flex;align-items:baseline;gap:8px;overflow-wrap:anywhere}
+.config-form button{justify-self:start}
+.toolbar:empty{display:none}
+.policy-fields{border:0;padding:0;margin:0;min-width:0}
+.toolbar button[aria-pressed=true]{border-color:#a5b4fc;background:#343854}
+dialog{max-width:min(32rem,92vw);padding:24px;color:inherit;background:#181a20;border:1px solid #596071;border-radius:8px}
+dialog::backdrop{background:rgb(0 0 0 / .7)}
+dialog input{min-width:0;width:100%;font-family:monospace}
+[role=alert]{color:#ffacac}.login{max-width:560px;margin:10vh auto}.login .brand{margin-bottom:40px}
+@media(max-width:720px){.shell{display:block}aside{padding:12px 4vw;border-right:0}nav{display:flex;flex-wrap:wrap;margin-top:8px;gap:2px}nav a{padding:5px 9px}main{padding-top:24px}}

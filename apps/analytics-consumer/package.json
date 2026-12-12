@@ -1,0 +1,6 @@
+{
+  "name": "@gatekeeper/analytics-consumer",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "wrangler deploy --dry-run --outdir dist" }
+}
