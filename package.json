@@ -5,12 +5,14 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run --maxWorkers=1",
+    "test:policy-runtime": "node tests/runtime/run-policy.mjs",
     "build": "pnpm -r run build"
   },
   "devDependencies": {
     "@types/node": "22.15.23",
     "typescript": "5.9.3",
     "vitest": "3.2.6",
-    "wrangler": "4.34.0"
+    "wrangler": "4.34.0",
+    "workerd": "1.20250902.0"
   }
 }

@@ -20,12 +20,50 @@ importers:
       wrangler:
         specifier: 4.34.0
         version: 4.34.0
+      workerd:
+        specifier: 1.20250902.0
+        version: 1.20250902.0
+
+  apps/analytics-consumer: {}
+
+  apps/dashboard:
+    dependencies:
+      'react':
+        specifier: 19.2.8
+        version: 19.2.8
+      'react-dom':
+        specifier: 19.2.8
+        version: 19.2.8(react@19.2.8)
+    devDependencies:
+      '@types/react':
+        specifier: 19.2.17
+        version: 19.2.17
+      '@types/react-dom':
+        specifier: 19.2.3
+        version: 19.2.3(@types/react@19.2.17)
+      'vite':
+        specifier: 7.3.8
+        version: 7.3.8(@types/node@22.15.23)
 
   apps/gateway:
     dependencies:
       hono:
         specifier: 4.13.13
         version: 4.13.13
+
+  apps/management-api:
+    dependencies:
+      hono:
+        specifier: 4.13.13
+        version: 4.13.13
+      zod:
+        specifier: 3.22.3
+        version: 3.22.3
+
+    devDependencies:
+      '@gatekeeper/dashboard':
+        specifier: workspace:*
+        version: link:../dashboard
 
   examples/demo-upstream:
     dependencies:
@@ -34,6 +72,28 @@ importers:
         version: 4.13.13
 
 packages:
+
+  'csstype@3.2.3':
+    resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
+
+  'scheduler@0.27.0':
+    resolution: {integrity: sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==}
+
+  '@types/react-dom@19.2.3':
+    resolution: {integrity: sha512-jp2L/eY6fn+KgVVQAOqYItbF0VY/YApe5Mz2F0aykSO8gx31bYCZyvSeYxCHKvzHG5eZjc+zyaS5BrBWya2+kQ==}
+    peerDependencies:
+      '@types/react': '^19.2.0'
+
+  '@types/react@19.2.17':
+    resolution: {integrity: sha512-MXfmqaVPEVgkBT/aY0aGCkRWWtByiYQXo3xdQ8r5RzuFrPiRn8Gar2tQdXSUQ2GKV3bkXckek89V8wQBY2Q/Aw==}
+
+  'react-dom@19.2.8':
+    resolution: {integrity: sha512-rVprimfGBG3DR+Tq0IQG2DT5PxKth1WIGDmj5yPmlzr4YBe7uyE+Du4oVqTDXZSHGGGXRtTJEGSSePyQCMBglQ==}
+    peerDependencies:
+      'react': '^19.2.8'
+
+  'react@19.2.8':
+    resolution: {integrity: sha512-PWaYA1L/q9u2u7xYQi+Y3L3Yfnie7XyLeaJICV1MGD6LprsBxcAqGjYyr0eY3p+QdsA+x/Irkt4Qif8D63+Sbw==}
 
   '@cloudflare/kv-asset-handler@0.4.0':
     resolution: {integrity: sha512-+tv3z+SPp+gqTIcImN9o0hqE9xyfQjI1XD9pL6NuKjua9B1y7mNYv0S9cP+QEbA4ppVgGZEmKOvHX5G5Ei1CVA==}
@@ -1070,6 +1130,25 @@ packages:
     resolution: {integrity: sha512-EjIevzuJRiRPbVH4mGc8nApb/lVLKVpmUhAaR5R5doKGfAnGJ6Gr3CViAVjP+4FWSxCsybeWQdcgCtbX+7oZug==}
 
 snapshots:
+
+  'csstype@3.2.3': {}
+
+  'scheduler@0.27.0': {}
+
+  '@types/react-dom@19.2.3(@types/react@19.2.17)':
+    dependencies:
+      '@types/react': 19.2.17
+
+  '@types/react@19.2.17':
+    dependencies:
+      'csstype': 3.2.3
+
+  'react-dom@19.2.8(react@19.2.8)':
+    dependencies:
+      'scheduler': 0.27.0
+      'react': 19.2.8
+
+  'react@19.2.8': {}
 
   '@cloudflare/kv-asset-handler@0.4.0':
     dependencies:

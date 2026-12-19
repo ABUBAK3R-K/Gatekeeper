@@ -7,7 +7,9 @@
       "ES2022",
       "DOM"
     ],
+    "jsx": "react-jsx",
     "strict": true,
+    "allowImportingTsExtensions": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "skipLibCheck": true,
@@ -15,6 +17,8 @@
   },
   "include": [
     "apps/**/*.ts",
+    "apps/**/*.tsx",
+    "packages/**/*.ts",
     "examples/**/*.ts",
     "tests/**/*.ts"
   ]
