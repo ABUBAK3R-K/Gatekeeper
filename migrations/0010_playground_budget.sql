@@ -1,0 +1,5 @@
+CREATE TABLE playground_usage (
+  project_id TEXT PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+  utc_day INTEGER NOT NULL,
+  runs INTEGER NOT NULL CHECK (runs BETWEEN 1 AND 100)
+) STRICT;
