@@ -1,3 +1,5 @@
+import { isRouteMethod, type RouteMethod } from '../../core/src/route-methods.ts'
+
 export const dayMs = 86400000
 export const successRate = 0.1
 export type Source = 'gateway'|'upstream'|'cache'
@@ -5,7 +7,7 @@ export type CacheState = 'HIT'|'MISS'|'BYPASS'
 export interface RequestEvent {
   id:string; type:'request'; service:'gatekeeper-gateway'; timestamp_ms:number; trace_id:string
   attributes: {
-    project_id:string; route_id:string; method:'GET'|'POST'; status:number
+    project_id:string; route_id:string; method:RouteMethod; status:number
     duration_ms:number; cache_state:CacheState; source:Source; sample_rate:number
   }
 }
@@ -31,7 +33,7 @@ function event(value:unknown, now:number): value is RequestEvent {
     value.type === 'request' && value.service === 'gatekeeper-gateway' &&
     integer(value.timestamp_ms,0,now+60000) &&
     typeof value.trace_id === 'string' && /^[a-f0-9]{32}$/.test(value.trace_id) &&
-    identifier(a.project_id) && identifier(a.route_id) && (a.method === 'GET' || a.method === 'POST') &&
+    identifier(a.project_id) && identifier(a.route_id) && isRouteMethod(a.method) &&
     integer(a.status,100,599) && integer(a.duration_ms,0,dayMs) &&
     (a.cache_state === 'HIT' || a.cache_state === 'MISS' || a.cache_state === 'BYPASS') &&
     (a.source === 'upstream' || a.source === 'gateway' || a.source === 'cache') &&

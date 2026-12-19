@@ -1,3 +1,4 @@
+import { isRouteMethod, routeMethods } from '../../../packages/core/src/route-methods.ts'
 import { defaultCircuit } from '../../../packages/core/src/route-policies.ts'
 import { Hono } from 'hono'
 import { authorizeKey, type Database } from './keys.ts'
@@ -91,9 +92,9 @@ gateway.all('/g/:slug/*', async c => {
   }
   const path = pathname.slice(3 + slug.length)
   if (decodePath(path) === null) return failure(400, 'INVALID_PATH', 'Invalid request path.', id)
-  if (request.method !== 'GET' && request.method !== 'POST') {
-    const denied = failure(405, 'METHOD_NOT_ALLOWED', 'Use GET or POST.', id)
-    denied.headers.set('allow', 'GET, POST')
+  if (!isRouteMethod(request.method)) {
+    const denied = failure(405, 'METHOD_NOT_ALLOWED', 'Unsupported gateway method.', id)
+    denied.headers.set('allow', routeMethods.join(', '))
     return denied
   }
   try {

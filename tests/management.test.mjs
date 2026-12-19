@@ -1,3 +1,4 @@
+import { decodeEnvelope } from '../packages/telemetry/src/envelope.ts'
 import { beforeEach, afterEach, expect, test, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
@@ -545,4 +546,44 @@ test('owners read sampled hourly counts and stable timestamp-tied log pages',asy
   for(const path of ['/logs?limit=51','/logs?after=bad','/metrics?hours=169']) {
     expect((await request(prefix+path,'GET',owner)).status).toBe(400)
   }
+})
+
+test.each(['HEAD', 'PUT', 'PATCH', 'DELETE'])('%s uses an independent scope and preserves the method through analytics', async method => {
+  const owner = await login(11)
+  const {prefix, upstream, key} = await setupProject(owner)
+  const calls = []
+  env.DEMO = {fetch: req => {
+    calls.push(req.clone())
+    return demo.fetch(req)
+  }}
+  const pending = []
+  const messages = []
+  const send = secret => gateway.request('https://gateway.example/g/shop/items?q=1', {
+    method, headers:{authorization:'Bearer ' + secret},
+    body:method === 'HEAD' ? undefined : 'fixture'
+  }, env, {waitUntil:task => pending.push(task)})
+  expect((await send(key.secret)).status).toBe(404)
+  const route = await create(owner,prefix+'/routes',{method,prefix:'/items',enabled:true,upstreamIds:[upstream.id]})
+  expect((await send(key.secret)).status).toBe(403)
+  const scoped = await create(owner,prefix+'/keys',{routeIds:[route.id]})
+  env.ANALYTICS_QUEUE = {send:async message => { messages.push(message) }}
+  const random = vi.spyOn(Math,'random').mockReturnValue(0)
+  try {
+    const response = await send(scoped.secret)
+    expect(response.status).toBe(200)
+    expect(response.headers.get('x-gatekeeper-cache')).toBe('BYPASS')
+    if (method === 'HEAD') expect(response.body).toBeNull()
+    expect(calls).toHaveLength(1)
+    expect(calls[0].method).toBe(method)
+    expect(calls[0].url).toBe('https://demo.internal/products?q=1')
+    expect(await calls[0].text()).toBe(method === 'HEAD' ? '' : 'fixture')
+    await Promise.all(pending)
+    expect(decodeEnvelope(messages[0], Date.now()).events[0].attributes).toMatchObject({method,route_id:route.id})
+  } finally { random.mockRestore() }
+})
+
+test('unsupported methods are rejected before forwarding', async () => {
+  const result = await gateway.request('https://gateway.example/g/shop/items',{method:'OPTIONS'},env)
+  expect(result.status).toBe(405)
+  expect(result.headers.get('allow')).toBe('GET, HEAD, POST, PUT, PATCH, DELETE')
 })

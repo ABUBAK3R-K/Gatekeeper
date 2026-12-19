@@ -208,3 +208,11 @@ Each active project can run 100 playground requests per UTC day. A single condit
 Before deployment, apply D1 migration 0010 and point the management Worker's `GATEWAY` service binding at the gateway Worker in the same environment. The fixture and gateway can remain private.
 
 All 73 tests across 10 files passed, TypeScript passed and Vite built the production dashboard. The integration tests traversed the dashboard client, management API, gateway and demo Worker. They covered scoped GET/POST, a cache hit, rate limiting, simulated failure, rejected tenant access, concurrent use of the last daily slot, rollover and bounded previews. Browser interaction and live service binding resolution remain unverified.
+
+## G5 release preparation — HTTP methods
+
+Authenticated project routes support GET, HEAD, POST, PUT, PATCH and DELETE. Create a separate route for each method in the dashboard or management API and grant the key access to each required route. HEAD never inherits GET permissions and returns no body. Only GET can use the shared cache. The bound demo service acknowledges writes to /products without changing the fixture. The public fixture remains GET-only and the playground accepts GET and POST.
+
+Migration 0002 already permits all six methods. Update the analytics consumer before enabling new methods so it accepts their events. No additional migration is required for this change.
+
+Local verification on December 19, 2026 passed strict TypeScript, 78 tests across 10 files, the dashboard production build and four Worker dry runs. The test command searches only tests/ to exclude duplicate suites in Wrangler scratch directories. Integration tests cover independent grants, forwarding, cache bypass and telemetry decoding for each added method. Live deployment and browser interaction remain unverified.

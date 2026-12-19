@@ -1,3 +1,4 @@
+import { routeMethods } from '../../../packages/core/src/route-methods.ts'
 import { Hono, type Context } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 import { z } from 'zod'
@@ -49,7 +50,7 @@ const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/).refine(value => value
 const path = z.string().refine(isConfigPath)
 const upstream = z.object({ approvedOriginId:id, basePath:path, enabled:z.boolean(),
   timeoutMs:z.number().int().min(500).max(5000).optional() }).strict()
-const route = z.object({ method:z.enum(['GET','POST']), prefix:path, enabled:z.boolean(),
+const route = z.object({ method:z.enum(routeMethods), prefix:path, enabled:z.boolean(),
   upstreamIds:z.array(id).min(1).max(3).refine(ids => new Set(ids).size === ids.length) }).strict()
 const projectEdit = z.object({ slug:slug.optional(), status:z.literal('archived').optional() }).strict()
 const keyInput = z.object({ routeIds:z.array(id).min(1).max(10), expiresAt:z.number().int().nullable().optional() }).strict()

@@ -1,3 +1,4 @@
+import { routeMethods } from '../../../packages/core/src/route-methods.ts'
 import { useState } from 'react'
 import { mutate } from './api'
 import { ConfigForm, configPath } from './config-form'
@@ -27,7 +28,9 @@ export function CreateRoute({project, csrf, routes, onCreated}: {
     await registerRoute(base, csrf, fields, selected.map(row => row.id), routes)
     onCreated()
   }}>
-    <label>Method<select name="method" value={method} onChange={e => setMethod(e.target.value)}><option>GET</option><option>POST</option></select></label>
+    <label>Method<select name="method" value={method} onChange={e => setMethod(e.target.value)}>
+      {routeMethods.map(value => <option key={value}>{value}</option>)}
+    </select></label>
     <label>Route prefix<input name="prefix" value={prefix} onChange={e => setPrefix(e.target.value)} maxLength={512} required/></label>
     <fieldset><legend>Upstreams ({selected.length}/3 selected)</legend>
       <UpstreamPages base={base + '/upstreams'}>{rows => <>

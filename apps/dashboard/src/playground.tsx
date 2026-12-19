@@ -37,7 +37,7 @@ function RequestPanel({project, routes, csrf}: {project: Project; routes: Route[
     return () => window.removeEventListener('pagehide',forget)
   }, [])
   const route = routes.find(item => item.id === selected)
-  if (!route) return <p>Enable a project route to send a demo request.</p>
+  if (!route) return <p>Enable a GET or POST route to send a demo request.</p>
   return <><section><h2>Send a demo request</h2><p>Each send uses the route’s live policies and counts toward the project’s 100 daily playground requests (UTC).</p>
     <form className="config-form" onSubmit={async event => {
       event.preventDefault()
@@ -61,6 +61,7 @@ function RequestPanel({project, routes, csrf}: {project: Project; routes: Route[
 export function Playground({project, csrf}: {project: Project; csrf: string}) {
   return <><h1>Request playground</h1>{project.status === 'archived' ? <p>This project is archived.</p> :
     <Resource<Route[]> path={'/api/projects/' + encodeURIComponent(project.id) + '/routes'}>{routes =>
-      <RequestPanel project={project} csrf={csrf} routes={routes.filter(route => route.enabled)}/>
+      <RequestPanel project={project} csrf={csrf} routes={routes.filter(route =>
+        route.enabled && (route.method === 'GET' || route.method === 'POST'))}/>
     }</Resource>}</>
 }

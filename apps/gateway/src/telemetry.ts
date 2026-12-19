@@ -1,8 +1,9 @@
+import type { RouteMethod } from '../../../packages/core/src/route-methods.ts'
 import type { Bindings } from './index.ts'
 import { dayMs,successRate,type Envelope,type Source } from '../../../packages/telemetry/src/envelope.ts'
 
 export interface AnalyticsQueue {send(text:string,options:{contentType:'text'}):Promise<void>}
-export interface EventContext {projectId:string;routeId:string;method:'GET'|'POST';source:Source}
+export interface EventContext {projectId:string;routeId:string;method:RouteMethod;source:Source}
 
 export async function emitRequest(env:Bindings,context:EventContext,id:string,started:number,response:Response) {
   const queue = env.ANALYTICS_QUEUE
