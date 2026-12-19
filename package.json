@@ -4,7 +4,7 @@
   "packageManager": "pnpm@10.14.0",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --maxWorkers=1",
+    "test": "vitest run --dir tests --maxWorkers=1",
     "test:policy-runtime": "node tests/runtime/run-policy.mjs",
     "build": "pnpm -r run build"
   },
