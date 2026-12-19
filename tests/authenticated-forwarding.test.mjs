@@ -13,7 +13,7 @@ let sql, db, env, calls, key
 beforeEach(async () => {
   sql = new DatabaseSync(':memory:')
   sql.exec('PRAGMA foreign_keys = ON')
-  for (const file of ['0001_demo_routes.sql', '0002_project_routing.sql', '0003_scoped_keys.sql','0004_management.sql','0005_rate_policies.sql','0006_cache_circuit.sql','0007_upstream_timeout.sql','0008_request_analytics.sql','0009_key_issue_time.sql']) {
+  for (const file of ['0001_demo_routes.sql', '0002_project_routing.sql', '0003_scoped_keys.sql','0004_management.sql','0005_rate_policies.sql','0006_cache_circuit.sql','0007_upstream_timeout.sql','0008_request_analytics.sql','0009_key_issue_time.sql','0010_playground_budget.sql','0011_route_permissions.sql']) {
     sql.exec(readFileSync(new URL('../migrations/' + file, import.meta.url), 'utf8'))
   }
   sql.exec(`

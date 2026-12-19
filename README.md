@@ -216,3 +216,13 @@ Authenticated project routes support GET, HEAD, POST, PUT, PATCH and DELETE. Cre
 Migration 0002 already permits all six methods. Update the analytics consumer before enabling new methods so it accepts their events. No additional migration is required for this change.
 
 Local verification on December 19, 2026 passed strict TypeScript, 78 tests across 10 files, the dashboard production build and four Worker dry runs. The test command searches only tests/ to exclude duplicate suites in Wrangler scratch directories. Integration tests cover independent grants, forwarding, cache bypass and telemetry decoding for each added method. Live deployment and browser interaction remain unverified.
+
+## G5 security review — Route edits and public caching
+
+Apply migration 0011_route_permissions.sql before rolling out the updated management Worker. SQLite triggers enforce the following rules inside the same transaction as the edit and audit record.
+
+- Changing a route's method returns HTTP 409 while any unrevoked key has a grant, including expired keys. Create a separate route to keep existing keys working. Revoking a key also removes access to its other routes.
+- Changing a prefix, replacing the upstream list (even with the same list), or changing a linked upstream's base path or approved origin turns off shared caching and clears the public-data acknowledgment. The saved TTL remains. Review all linked destinations before approving caching again. Existing keys still follow the route ID across same-method edits.
+- Public cache approval on a non-GET route returns HTTP 400. Migration 0011 clears previous non-GET approvals. Review existing GET approvals before release because earlier edits cannot be reconstructed from the current configuration.
+
+Local checks on December 19, 2026 passed all 80 tests in 10 files, strict TypeScript, the dashboard build and four Worker dry runs. The review covered ownership checks, key scope and revocation, forwarding to the approved demo binding and cache isolation. Tests use SQLite and in-process services. Live D1 migration, GitHub OAuth, deployed edge cache and browser behavior still require verification.

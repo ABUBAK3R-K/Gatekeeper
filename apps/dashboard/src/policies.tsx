@@ -11,6 +11,9 @@ const kinds: PolicyKind[] = ['rate','cache','circuit']
 
 function Editor({route, kind, csrf, archived}: {route: RouteOption; kind: PolicyKind; csrf: string; archived: boolean}) {
   const [notice, setNotice] = useState('')
+  if (kind === 'cache' && route.method !== 'GET') {
+    return <section><h2>Cache</h2><p>Only GET routes support shared caching. {route.method} always bypasses the cache.</p></section>
+  }
   const path = '/api/routes/' + encodeURIComponent(route.id)
   return <section><h2>{names[kind]}</h2>{notice && <p role="status">{notice}</p>}
     <Resource<RoutePolicies> path={path + '/policies'}>{(data, refresh) => <>

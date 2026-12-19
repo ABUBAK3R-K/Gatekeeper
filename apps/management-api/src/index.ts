@@ -22,8 +22,8 @@ app.onError((error,c) => {
   let status = 503
   if (error instanceof HTTPException || error instanceof GatewayError) status = error.status
   else if (error instanceof z.ZodError || error instanceof RangeError) status = 400
-  else if (/unique constraint|project limit|route limit|key limit/i.test(error.message)) status = 409
-  else if (/foreign key constraint|check constraint|not null constraint failed: upstreams.approved_origin_id/i.test(error.message)) status = 400
+  else if (/route has unrevoked keys|unique constraint|project limit|route limit|key limit/i.test(error.message)) status = 409
+  else if (/cache requires GET|foreign key constraint|check constraint|not null constraint failed: upstreams.approved_origin_id/i.test(error.message)) status = 400
   const codes: Record<number,string> = {400:'INVALID_INPUT',401:'UNAUTHORIZED',403:'FORBIDDEN',
     404:'NOT_FOUND',409:'CONFLICT',413:'BODY_TOO_LARGE',415:'EXPECTED_JSON',429:'PLAYGROUND_DAILY_LIMIT',502:'PROVIDER_ERROR',504:'GATEWAY_TIMEOUT'}
   const code = codes[status] ?? 'UNAVAILABLE'

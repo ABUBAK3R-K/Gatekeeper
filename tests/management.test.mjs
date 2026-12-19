@@ -21,7 +21,7 @@ const read = name => readFileSync(new URL('../' + name,import.meta.url),'utf8')
 beforeEach(() => {
   sql = new DatabaseSync(':memory:')
   sql.exec('PRAGMA foreign_keys=ON')
-  for (const name of ['0001_demo_routes','0002_project_routing','0003_scoped_keys','0004_management','0005_rate_policies','0006_cache_circuit','0007_upstream_timeout','0008_request_analytics','0009_key_issue_time','0010_playground_budget']) {
+  for (const name of ['0001_demo_routes','0002_project_routing','0003_scoped_keys','0004_management','0005_rate_policies','0006_cache_circuit','0007_upstream_timeout','0008_request_analytics','0009_key_issue_time','0010_playground_budget','0011_route_permissions']) {
     sql.exec(read('migrations/' + name + '.sql'))
   }
   sql.exec(read('seeds/approved-demo.sql'))
@@ -586,4 +586,43 @@ test('unsupported methods are rejected before forwarding', async () => {
   const result = await gateway.request('https://gateway.example/g/shop/items',{method:'OPTIONS'},env)
   expect(result.status).toBe(405)
   expect(result.headers.get('allow')).toBe('GET, HEAD, POST, PUT, PATCH, DELETE')
+})
+
+test('method edits require revocation and never carry GET cache approval to writes', async () => {
+  const owner = await login(11)
+  const {route,key} = await setupProject(owner)
+  const path = '/api/routes/'+route.id
+  const policy = {enabled:true,publicContract:true,ttlSeconds:45}
+  expect((await request(path+'/cache-policy','PUT',owner,policy)).status).toBe(204)
+  expect((await request(path,'PATCH',owner,{method:'DELETE'})).status).toBe(409)
+  expect(sql.prepare('SELECT method,config_version FROM routes').get()).toMatchObject({method:'GET',config_version:2})
+  expect(sql.prepare("SELECT count(*) n FROM audit_logs WHERE action='route.edit'").get().n).toBe(0)
+  await request('/api/keys/'+key.id,'DELETE',owner)
+  expect((await request(path,'PATCH',owner,{method:'DELETE'})).status).toBe(200)
+  expect((await request(path+'/cache-policy','PUT',owner,policy)).status).toBe(400)
+  expect(sql.prepare('SELECT enabled,public_contract,ttl_s FROM cache_policies').get())
+    .toMatchObject({enabled:0,public_contract:0,ttl_s:45})
+  expect(sql.prepare('SELECT config_version FROM routes').get().config_version).toBe(3)
+})
+
+test('only affected routes lose public approval after changes to the served data', async () => {
+  const owner = await login(11)
+  const {prefix,route,upstream} = await setupProject(owner)
+  const second = await create(owner,prefix+'/upstreams',{approvedOriginId:'bound-demo',basePath:'/other',enabled:true})
+  const other = await create(owner,prefix+'/routes',{method:'GET',prefix:'/other',enabled:true,upstreamIds:[second.id]})
+  const path = '/api/routes/'+route.id
+  const originPath = '/api/upstreams/'+upstream.id
+  const approve = async id => expect((await request('/api/routes/'+id+'/cache-policy','PUT',owner,
+    {enabled:true,publicContract:true,ttlSeconds:60})).status).toBe(204)
+  const check = (id,value) => expect(sql.prepare('SELECT * FROM cache_policies WHERE route_id=?').get(id))
+    .toMatchObject({enabled:value,public_contract:value,ttl_s:60})
+  await approve(other.id)
+  for (const [target,change] of [[originPath,{basePath:'/changed'}],[path,{prefix:'/new'}],[path,{upstreamIds:[second.id]}]]) {
+    await approve(route.id)
+    expect((await request(originPath,'PATCH',owner,{timeoutMs:1000})).status).toBe(200)
+    check(route.id,1)
+    expect((await request(target,'PATCH',owner,change)).status).toBe(200)
+    check(route.id,0)
+    check(other.id,1)
+  }
 })
